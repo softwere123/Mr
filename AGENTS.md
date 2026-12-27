@@ -12,6 +12,17 @@ Auto Hand 4.0.4는 로컬에만 설치한다. Unity 6에서 API 업데이트를 
 - `Assets/Scripts/WaterVisit.cs`는 배치 규칙·단계, `WaterGardenView.cs`는 반응·행동, `WaterGarden.cs`는 입력·방 인식·충돌을 담당한다. MRUK의 방 바닥과 가구 볼륨을 사용한다. 손 입력은 XR Hands 관절과 OVRPlugin 포인터를 지원한다.
 - Auto Hand 연동 시 `WaterGarden.Point`에 잡기 시작·유지·놓기와 포인터를 연결하고 추적 손실 시 `Cancel`을 호출한다. 잡을 대상의 콜라이더와 레이어, 오른손 입력을 설정하고 기존 입력과 중복 처리를 피한다. 패키지는 별도 관리한다.
 
+### Wwise
+
+- 저장소 안의 `MR_Wwise/MR_Wwise.wproj`를 사용한다. Wwise 2023.1.4.8496에서 아래 명령으로 Windows와 Android의 `Init`, `MR_SFX`를 생성했다. 결과는 `MR_Wwise/GeneratedSoundBanks/<플랫폼>/`에 있다.
+
+```powershell
+WwiseConsole.exe generate-soundbank MR_Wwise/MR_Wwise.wproj --platform Android Windows --bank MR_SFX --no-source-control
+```
+
+- 기존 음원은 `MR_Wwise/Originals/SFX/Concrete_Wall_Impact.wav`다. 두 플랫폼의 `SoundbanksInfo.xml`에서 `Play_Wall_Impact`(2871685899)를 확인했다. 돌 배치에 어울리는지 들어본 후 `WaterGarden.Point`에서 배치 성공 시 한 번 재생하는 방안을 검토한다.
+- Unity 연동에는 호환되는 Wwise Integration, Windows 및 Android ARM64 플러그인과 라이선스 확인이 필요하다. 현재 게임 내 재생과 실기 성능은 미검증이다. 연결 후 `Init`, `MR_SFX` 순서로 로드하고 배치 취소 시 무음인지 확인한다. 같은 Quest 장면에서 변경 전후 CPU, 메모리, 동시 발음 수를 Wwise Profiler로 비교한다.
+
 ## Quest 빌드와 PC 검증
 
 Unity Hub에서 Android Build Support, SDK·NDK, OpenJDK를 설치한다. 프로젝트 루트에서 환경 변수 `MR_APK`에 출력 APK 경로를 지정하고 다음 명령을 실행한다. 설정을 새로 만들 때는 먼저 같은 명령의 `QuestBuild.Build`를 `QuestBuild.Configure`로 바꿔 실행한다.
