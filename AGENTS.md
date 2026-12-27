@@ -1,10 +1,36 @@
 # MR 원소로봇 공간 꾸미기
 
-경로는 이 문서가 있는 Unity 프로젝트 루트 기준이다. 저장소에 `Mr/` 폴더가 있으면 그 폴더를 Unity Hub에서 연다. Unity **2022.3.59f1**과 Windows 빌드 지원 모듈을 사용한다. `Packages/manifest.json`과 `Packages/packages-lock.json`에 따라 패키지 설치가 끝날 때까지 기다린다.
+경로는 이 문서가 있는 Unity 프로젝트 루트 기준이다. Unity Hub에서 **Unity 6000.2.3f1**로 연다. `Packages/manifest.json`과 `Packages/packages-lock.json`에 따라 패키지 설치가 끝날 때까지 기다린다.
 
-## 실행과 작업 위치
+## WaterGarden · Quest 첫 플레이
 
-- `Assets/Scenes/Decoration.unity`가 `ProjectSettings/EditorBuildSettings.asset`의 첫 활성 씬이다. 에디터에서 이 씬을 열고 Play를 누른다. 기존 `Assets/Scenes/SampleScene.unity`는 보존한다.
+- `Assets/Scenes/WaterGarden.unity`가 시작 씬이다. Meta XR SDK All 201.0.0, Oculus XR 4.5.2, Android ARM64·IL2CPP·Vulkan·Multiview를 사용한다. 손 추적, 패스스루, 방 인식을 활성화했다. 본편 진행과 저장 연동 없이 독립 실행한다. 게임 내 안내는 영어 텍스트로 표시한다.
+- Quest에서 방을 스캔하고 공간 접근을 허용한다. 오른손 핀치로 아래 아이콘의 물웅덩이를 집어 빈 바닥에 옮긴다. 청록색이면 손을 펴서 배치하고, 빨간색이면 자리를 옮긴다. 가구와 겹치거나 추적을 잃으면 배치가 취소된다.
+- 물웅덩이 옆에 수초를 놓으면 물 로봇이 찾아와 물장구를 친다. 시선이 향하는 물가에 둥근 돌을 놓으면 앉아서 발을 담근다. 이후 수초를 더 놓거나 옮길 수 있다. PC 에디터에서는 마우스 드래그와 `R` 초기화를 사용한다.
+- `Assets/Scripts/WaterVisit.cs`는 배치 규칙·단계, `WaterGardenView.cs`는 반응·행동, `WaterGarden.cs`는 입력·방 인식·충돌을 담당한다. MRUK의 방 바닥과 가구 볼륨을 사용한다. 손 입력은 XR Hands 관절과 OVRPlugin 포인터를 지원한다.
+- Auto Hand 연동 시 `WaterGarden.Point`에 잡기 시작·유지·놓기와 포인터를 연결하고 추적 손실 시 `Cancel`을 호출한다. 잡을 대상의 콜라이더와 레이어, 오른손 입력을 설정하고 기존 입력과 중복 처리를 피한다. 패키지는 별도 관리한다.
+
+## Quest 빌드와 PC 검증
+
+Unity Hub에서 Android Build Support, SDK·NDK, OpenJDK를 설치한다. 프로젝트 루트에서 환경 변수 `MR_APK`에 출력 APK 경로를 지정하고 다음 명령을 실행한다. 설정을 새로 만들 때는 먼저 같은 명령의 `QuestBuild.Build`를 `QuestBuild.Configure`로 바꿔 실행한다.
+
+```powershell
+Unity.exe -batchmode -quit -buildTarget Android -projectPath . -executeMethod QuestBuild.Build -logFile Logs/Quest.log
+```
+
+- Unity 6에서 APK 빌드와 v2 서명 검증을 통과했다. 패키지 ID는 `com.elementrobot.watergarden`이다. APK에서 ARM64, 최소 API 32, GameActivity, 손 추적·방 인식 권한과 패스스루 지원을 확인했다. Gradle 캐시 이동 오류는 별도 `GRADLE_USER_HOME`으로 해결했다.
+- APK는 `adb install -r`로 설치하고 Quest 앱 목록에서 실행한다. 실기에서 고개를 돌린 뒤 위치 유지, 핀치당 한 번 배치, 추적 손실 복귀, 두 행동의 순서를 검증한다.
+- PC 대체 입력 녹화는 `MR_FFMPEG`에 FFmpeg 실행 파일 경로, `MR_VIDEO`에 MP4 출력 경로를 지정한다. 프로젝트 루트에서 다음 명령을 실행한다. 에디터가 자동으로 종료될 때까지 기다린다.
+
+```powershell
+Unity.exe -batchmode -projectPath . -executeMethod WaterVisitCheck.Start -logFile Logs/WaterVisit.log
+```
+
+- `Assets/Editor/WaterVisitCheck.cs`가 실제 Play 모드에서 24fps로 렌더링하고 가상 마우스로 조작한다. Unity 6에서 8단계 순서, 가구 충돌 거부, 4개 배치, 완료와 초기화까지 15건 통과했다. 이 영상은 PC 가상 방에서 촬영했다. 헤드셋이 연결되지 않아 실기 입력·공간 고정·성능은 미검증이다.
+
+## 기존 Decoration 보드
+
+- `Assets/Scenes/Decoration.unity`는 두 번째 활성 씬이다. 에디터에서 이 씬을 열고 Play를 누른다. 기존 `Assets/Scenes/SampleScene.unity`는 보존한다.
 - 아래 버튼에서 로봇 또는 화분을 선택하고 5×3 보드의 빈칸을 클릭한다. 놓은 물체를 드래그하거나 버튼에서 다시 선택해 옮긴다. 겹치는 칸이나 보드 밖에 놓으면 원래 위치로 돌아간다. 두 물체를 배치하면 완료 문구와 애니메이션이 나온다. `R` 또는 빨간 X로 초기화하고 Windows 플레이어는 `Esc`로 종료한다.
 - `Assets/Scripts/DecorationBoard.cs`가 기본 도형으로 보드와 물체를 생성하고 입력·배치·반응을 처리한다. 에디터와 Windows는 마우스·키보드를 사용한다. Android 기기에서는 Meta 카메라 리그와 패스스루를 구성하고 `Assets/Scripts/HandTracking.cs`의 오른손 관절 또는 OVRPlugin의 핀치 정보를 사용한다.
 
@@ -23,20 +49,18 @@ Unity.exe -batchmode -projectPath . -executeMethod DecorationCheck.Start -logFil
 
 ## Windows 빌드와 Meta SDK
 
-원본은 Meta XR SDK All 201.0.0과 Unity MCP를 사용한다. 원본 Windows 빌드는 Meta SDK의 XR 플러그인 검사에서 실패했다. PC 빌드는 별도 복제본에서 성공했다. 두 프로젝트의 게임·손 추적 소스는 동일하다.
+이 절은 Unity 2022.3.59f1에서 기존 Decoration 보드를 Windows로 빌드한 기록이다. 당시 원본 빌드는 Meta SDK의 XR 플러그인 검사에서 실패해 별도 PC 복제본에서 빌드했다. 현재 원본에 WaterGarden과 Android 설정이 추가됐다.
 
-1. 새 빈 Unity 프로젝트 폴더에 `ProjectSettings/`, `Packages/`, `Assets/Scenes/Decoration.unity`, `Assets/Scripts/`, `Assets/Editor/DecorationCheck.cs`와 해당 `.meta`를 복사한다.
-2. 복제본의 `Packages/manifest.json`에서 `com.meta.xr.sdk.all`과 `com.coplaydev.unity-mcp`를 빼고 `com.unity.inputsystem` 1.11.2와 `com.unity.xr.hands` 1.7.2를 직접 추가한다. Unity가 패키지를 다시 해석하도록 한다.
+1. 새 빈 Unity 프로젝트 폴더에 `ProjectSettings/`, `Packages/`, `Assets/Scenes/Decoration.unity`, `Assets/Scripts/DecorationBoard.cs`, `Assets/Scripts/HandTracking.cs`, `Assets/Editor/DecorationCheck.cs`와 해당 `.meta`를 복사한다.
+2. 복제본의 `Packages/manifest.json`에서 `com.meta.xr.sdk.all`, `com.unity.xr.oculus`, `com.coplaydev.unity-mcp`를 빼고 `com.unity.inputsystem` 1.11.2와 `com.unity.xr.hands` 1.7.2를 직접 추가한다. Unity가 패키지를 다시 해석하도록 한다.
 3. 복제본 씬의 `headsetRig`를 `{fileID: 0}`으로 바꾸고 `EditorBuildSettings.asset`의 `m_configObjects`를 빈 매핑으로 초기화한다. 테스트의 리그 검사도 `objectReferenceValue == null`로 바꾼다.
 4. 복제본에서 `Decoration`을 첫 활성 씬으로 확인하고 Windows x86_64로 새 폴더에 빌드한다. `MR.exe`와 같은 폴더의 데이터·DLL·런타임을 함께 배포한다. DesktopProject에서 Build Settings를 사용하거나 DecorationCheck.Build로 Builds/Windows/MR.exe에 빌드한다.
 
 ## 인수인계와 다음 작업
 
 - 저장소에는 `Assets/`와 `.meta`, `Packages/`, `ProjectSettings/`를 함께 포함한다. PC 빌드용 소스는 DesktopProject/에 있다. Windows 산출물은 별도 배포한다. Wwise 프로젝트도 별도 경로 `MR_Wwise/MR_Wwise.wproj`에 있다.
-- 원본에 XR 로더가 등록되지 않았고 손 추적·패스스루 지원도 꺼져 있다. 기기 검증 전 대상 기기에 맞는 XR 로더와 `Assets/Oculus/OculusProjectConfig.asset`을 확인한다. 실제로 선택·이동·추적 손실·초기화를 검증하고 결과를 기록한다.
+- Quest 실기 검증 결과와 PC 대체 입력 결과를 구분해 기록한다. `Assets/Oculus/OculusProjectConfig.asset`과 Android XR 로더는 프로젝트 공통 설정이므로 기존 보드에도 적용된다.
 - 다른 팀에 영향이 있는 결정과 재사용 결과, 막힌 인계는 관련 총괄에 원본 위치와 검증 상태를 공유한다. 사용자 결정은 아래처럼 항목별로 남겨 대통령 총괄이 취합한다.
 
-- [ ] 첫 실기기 검증에 사용할 Meta 헤드셋 모델은 무엇인가?
-- [ ] Windows 플레이어는 별도 배포 파일로 공유할까?
 
 [PC 간 공유 및 총괄 인계](https://github.com/softwere123/Visnise/blob/main/SYNC.md)

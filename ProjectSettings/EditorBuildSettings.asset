@@ -6,7 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/WaterGarden.unity
+    guid: f45d254f9e87422f9fccf21cefb627db
+  - enabled: 1
     path: Assets/Scenes/Decoration.unity
     guid: 20d61518a78d5904397f85d495a0ead0
   m_configObjects:
+    Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 0d8ac53d7255ce64688ea56d98818f22, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 4d606c063379a0e4b8fd7c5bb9e42b2d, type: 2}
