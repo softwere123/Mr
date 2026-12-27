@@ -22,7 +22,7 @@ Auto Hand 4.0.4는 로컬에만 설치한다. Unity 6에서 API 업데이트를 
 WwiseConsole.exe generate-soundbank MR_Wwise/MR_Wwise.wproj --platform Android Windows --bank MR_SFX --no-source-control
 ```
 
-- 기존 음원은 `MR_Wwise/Originals/SFX/Concrete_Wall_Impact.wav`다. 두 플랫폼의 `SoundbanksInfo.xml`에서 `Play_Wall_Impact`(2871685899)를 확인했다. 돌 배치에 어울리는지 들어본 후 `WaterGarden.Point`에서 배치 성공 시 한 번 재생하는 방안을 검토한다.
+- 기존 음원은 `MR_Wwise/Originals/SFX/Concrete_Wall_Impact.wav`다. 두 플랫폼의 `SoundbanksInfo.xml`에서 `Play_Wall_Impact`(2871685899)와 `Play_WaterGarden_StonePlace`(982568543)가 같은 미디어 345077247을 사용하는지 검증했다. 통합 후 `WaterGarden.Point`에서 돌 배치가 성공했을 때만 `Play_WaterGarden_StonePlace`를 한 번 호출한다. 기존 디자인과 음원을 재사용하고 새로운 모델이나 음원은 별도 요청이 있을 때만 제작한다.
 - Unity 연동에는 호환되는 Wwise Integration, Windows 및 Android ARM64 플러그인과 라이선스 확인이 필요하다. 현재 게임 내 재생과 실기 성능은 미검증이다. 연결 후 `Init`, `MR_SFX` 순서로 로드하고 배치 취소 시 무음인지 확인한다. 같은 Quest 장면에서 변경 전후 CPU, 메모리, 동시 발음 수를 Wwise Profiler로 비교한다.
 
 ## Quest 빌드와 PC 검증

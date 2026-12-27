@@ -14,6 +14,17 @@
 						</Action>
 					</ChildrenList>
 				</Event>
+				<Event Name="Play_WaterGarden_StonePlace" ID="{791E72F3-7311-48B9-B6F9-3D6F70317203}">
+					<ChildrenList>
+						<Action Name="Play" ID="{EB2D8C40-A1F8-4731-A54F-2FB262CD763C}" ShortID="1018830620">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="Concrete_Wall_Impact" ID="{528A2A10-C137-43C0-8882-A71328A296B3}" WorkUnitID="{AEA540EA-0CD3-48BE-B40C-C68A3CAD859B}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
 			</ChildrenList>
 		</WorkUnit>
 	</Events>

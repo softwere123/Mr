@@ -6,6 +6,7 @@
 				<SoundBank Name="MR_SFX" ID="{385372EE-377C-4BB2-8B33-1B731D4EBC87}">
 					<ObjectInclusionList>
 						<ObjectRef Name="Play_Wall_Impact" ID="{81F7D5A1-213D-4883-A5D8-6401F497D82B}" WorkUnitID="{FB213499-CC75-4903-AD1B-1BDF9B7FDD76}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_WaterGarden_StonePlace" ID="{791E72F3-7311-48B9-B6F9-3D6F70317203}" WorkUnitID="{FB213499-CC75-4903-AD1B-1BDF9B7FDD76}" Origin="Manual" Filter="7"/>
 					</ObjectInclusionList>
 					<ObjectExclusionList/>
 					<GameSyncExclusionList/>
