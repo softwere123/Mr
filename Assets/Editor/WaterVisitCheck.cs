@@ -97,11 +97,11 @@ public static class WaterVisitCheck
         }
     }
 
-    private static void Drag(int start, int item, float x, float z)
+    private static void Drag(int start, int item, float x, float z, Vector3? origin = null)
     {
         int offset = frame - start;
         if (offset < 0 || offset > 27) return;
-        var button = new Vector3((item - 1.5f) * .29f, 0, -.53f);
+        var button = origin ?? new Vector3((item - 1.5f) * .29f, 0, -.53f);
         var position = Vector3.Lerp(button, new Vector3(x, 0, z), (offset - 5) / 19f);
         var state = new MouseState { position = camera.WorldToScreenPoint(garden.transform.TransformPoint(position)) };
         if (offset > 0 && offset < 27) state = state.WithButton(MouseButton.Left);
@@ -125,7 +125,7 @@ public static class WaterVisitCheck
     {
         try
         {
-            if (timer.Elapsed.TotalSeconds > 180 || frame > 720)
+            if (timer.Elapsed.TotalSeconds > 180 || frame > 900)
                 throw new TimeoutException("WaterVisitCheck timed out at frame " + frame);
             if (!EditorApplication.isPlaying || EditorApplication.isPaused || lastFrame == Time.frameCount) return;
             lastFrame = Time.frameCount;
@@ -141,10 +141,10 @@ public static class WaterVisitCheck
             }
 
             var game = garden.Game;
-            if (freeFrame >= 0 && frame == freeFrame + 96)
+            if (freeFrame >= 0 && frame == freeFrame + 226)
             {
                 Check(game.Stage == VisitStage.Pond && !game.Has(0) && !game.Has(1) &&
-                    !game.Has(2) && !game.Has(3), "R reset");
+                    !game.Has(2) && game.ExtraPlants == 0 && !game.MovedPlant, "R reset");
                 Finish();
                 return;
             }
@@ -171,7 +171,17 @@ public static class WaterVisitCheck
                 if (freeFrame < 0) freeFrame = frame;
                 Drag(freeFrame + 28, 3, .34f, .2f);
                 if (frame == freeFrame + 58) CheckPosition(3, .34f, .2f);
-                if (frame == freeFrame + 95)
+                Drag(freeFrame + 68, 3, -.32f, .18f);
+                if (frame == freeFrame + 98) CheckPosition(4, -.32f, .18f);
+                Drag(freeFrame + 108, 3, 0, -.29f);
+                if (frame == freeFrame + 138) CheckPosition(5, 0, -.29f);
+                Drag(freeFrame + 148, 3, .12f, -.27f, new Vector3(0, 0, -.29f));
+                if (frame == freeFrame + 178)
+                {
+                    CheckPosition(5, .12f, -.27f);
+                    Check(game.ExtraPlants == 3 && game.MovedPlant, "moved a plant without adding another");
+                }
+                if (frame == freeFrame + 225)
                 {
                     Check(nextStage == stages.Length, "complete visit");
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.R));

@@ -10,9 +10,8 @@ namespace MR
         private static readonly Color Aqua = new Color(0.15f, 0.95f, 0.85f);
         private static readonly Color Blue = new Color(0.12f, 0.56f, 0.86f);
         private static readonly Color Gold = new Color(1f, 0.67f, 0.22f);
-        private static readonly float[] Radius = { 0.19f, 0.06f, 0.085f, 0.06f };
         private readonly MaterialPropertyBlock paint = new MaterialPropertyBlock();
-        private readonly Transform[] objects = new Transform[4];
+        private readonly Transform[] objects = new Transform[WaterVisit.ItemCount];
         private readonly Transform[] buttons = new Transform[4];
         private readonly Transform[] ripples = new Transform[3];
         private readonly Transform[] drops = new Transform[10];
@@ -30,8 +29,8 @@ namespace MR
         private bool previousValid;
         private int highlightedButton = -1;
         private float waterTime;
-        private float plantTime;
-        private float extraTime;
+        private readonly float[] growthStart = new float[WaterVisit.ItemCount];
+        public Vector3 RobotPosition => robot.localPosition;
 
         public WaterGardenView(Transform root)
         {
@@ -39,6 +38,7 @@ namespace MR
             {
                 objects[i] = Decoration(root, i);
                 objects[i].gameObject.SetActive(false);
+                if (i >= buttons.Length) continue;
                 buttons[i] = Part(root, "Palette " + i, PrimitiveType.Cube, ButtonPosition(i),
                     new Vector3(0.235f, 0.018f, 0.16f), Ink);
                 Transform icon = Decoration(root, i);
@@ -206,7 +206,7 @@ namespace MR
             Ball(head, "Beacon", Vector3.up * 0.099f, Vector3.one * 0.033f, Gold);
         }
 
-        public void Render(WaterVisit game, int previewItem, Vector3 previewPosition, bool valid, float time)
+        public void Render(WaterVisit game, int previewItem, Vector3 previewPosition, bool valid, float time, bool greeting)
         {
             int active = game.Stage == VisitStage.Pond ? 0 : game.Stage == VisitStage.Plant ? 1 :
                 game.Stage == VisitStage.Stone ? 2 : game.Stage == VisitStage.Free ? 3 : -1;
@@ -217,23 +217,22 @@ namespace MR
                 {
                     objects[i].gameObject.SetActive(placed);
                     if (i == 0) waterTime = time;
-                    if (i == 1) plantTime = time;
-                    if (i == 3) extraTime = time;
+                    growthStart[i] = time;
                 }
                 if (placed)
                 {
                     objects[i].localPosition = game.Position(i);
-                    if (i == 1 || i == 3)
+                    if (i == 1 || i >= WaterVisit.ExtraPlant)
                     {
-                        float age = time - (i == 1 ? plantTime : extraTime);
+                        float age = time - growthStart[i];
                         objects[i].localScale = new Vector3(1, Mathf.SmoothStep(0.1f, 1, age / 0.85f), 1);
                     }
                 }
-                if (highlightedButton != active)
+                if (i < buttons.Length && highlightedButton != active)
                     Tint(buttons[i], i == active ? new Color(0.12f, 0.62f, 0.55f) : Ink);
             }
             highlightedButton = active;
-            DrawPreview(previewItem, previewPosition, valid);
+            DrawPreview(Mathf.Min(previewItem, WaterVisit.ExtraPlant), previewPosition, valid);
             bool visiting = game.Has(1);
             robot.gameObject.SetActive(visiting);
             marker.gameObject.SetActive(game.Stage == VisitStage.Looking || game.Stage == VisitStage.Stone);
@@ -250,7 +249,7 @@ namespace MR
                 ripples[i].localPosition = Vector3.up * (0.024f + i * 0.0005f);
                 ripples[i].localScale = new Vector3(radius, 0.15f, radius);
             }
-            if (visiting) AnimateRobot(game, time);
+            if (visiting) AnimateRobot(game, time, greeting);
         }
 
         private void DrawPreview(int item, Vector3 position, bool valid)
@@ -263,7 +262,7 @@ namespace MR
             previousValid = valid;
             for (int i = 0; i < ghosts.Length; i++)
                 ghosts[i].gameObject.SetActive(i == item);
-            float radius = Radius[item] + 0.01f;
+            float radius = WaterVisit.Radius(item) + 0.01f;
             for (int i = 0; i < outline.Length; i++)
             {
                 float angle = i * Mathf.PI * 2 / outline.Length;
@@ -273,7 +272,7 @@ namespace MR
             }
         }
 
-        private void AnimateRobot(WaterVisit game, float time)
+        private void AnimateRobot(WaterVisit game, float time, bool greeting)
         {
             Vector3 pond = game.Position(0);
             Vector3 shore = pond;
@@ -315,6 +314,8 @@ namespace MR
                 float side = i == 0 ? -1 : 1;
                 arms[i].localRotation = Quaternion.Euler(walking ? side * beat * 35 : 0, 0,
                     side * (splash ? 65 + beat * 34 : 17));
+                if (greeting && !splash && side > 0)
+                    arms[i].localRotation = Quaternion.Euler(0, 0, 110 + beat * 24);
                 feet[i].localPosition = new Vector3(side * 0.029f,
                     0.018f + (walking || splash ? Mathf.Max(0, side * beat) * 0.035f : 0) - sit * 0.068f,
                     -0.013f - sit * 0.095f);

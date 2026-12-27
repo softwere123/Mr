@@ -12,24 +12,28 @@ namespace MR
         private const int Pond = 0;
         private const int Plant = 1;
         private const int Stone = 2;
-        private const int ExtraPlant = 3;
+        public const int ExtraPlant = 3;
+        public const int ItemCount = 6;
         private const float EdgeTolerance = 0.00001f;
-        private static readonly float[] Radii = { 0.19f, 0.06f, 0.085f, 0.06f };
-        private readonly Vector3[] positions = new Vector3[Radii.Length];
-        private readonly bool[] placed = new bool[Radii.Length];
+        private readonly Vector3[] positions = new Vector3[ItemCount];
+        private readonly bool[] placed = new bool[ItemCount];
 
         public VisitStage Stage { get; private set; } = VisitStage.Pond;
         public float Elapsed { get; private set; }
+        public int ExtraPlants { get; private set; }
+        public bool MovedPlant { get; private set; }
+        public int NextPlant => Mathf.Min(ExtraPlant + ExtraPlants, ItemCount - 1);
+        public static float Radius(int item) => item == Pond ? .19f : item == Stone ? .085f : .06f;
 
         public bool Has(int item) => item >= 0 && item < placed.Length && placed[item];
         public Vector3 Position(int item) => positions[item];
 
         public bool CanPlace(int item, Vector3 local)
         {
-            if (item < 0 || item >= Radii.Length || !Accepts(item))
+            if (item < 0 || item >= ItemCount || !Accepts(item))
                 return false;
 
-            float radius = Radii[item];
+            float radius = Radius(item);
             if (!(Mathf.Abs(local.x) + radius <= 0.65f + EdgeTolerance &&
                   Mathf.Abs(local.z) + radius <= 0.4f + EdgeTolerance))
                 return false;
@@ -44,7 +48,7 @@ namespace MR
                 if (other == item || !placed[other])
                     continue;
 
-                float separation = radius + Radii[other];
+                float separation = radius + Radius(other);
                 if (Vector3.Distance(local, positions[other]) < separation - EdgeTolerance)
                     return false;
             }
@@ -56,7 +60,7 @@ namespace MR
             return (Stage == VisitStage.Pond && item == Pond) ||
                    (Stage == VisitStage.Plant && item == Plant) ||
                    (Stage == VisitStage.Stone && item == Stone) ||
-                   (Stage == VisitStage.Free && item == ExtraPlant);
+                   (Stage == VisitStage.Free && item >= ExtraPlant && item <= NextPlant);
         }
 
         public bool Place(int item, Vector3 local)
@@ -65,6 +69,11 @@ namespace MR
                 return false;
 
             local.y = 0f;
+            if (item >= ExtraPlant)
+            {
+                if (!placed[item]) ExtraPlants++;
+                else if (Vector3.Distance(local, positions[item]) > .05f) MovedPlant = true;
+            }
             positions[item] = local;
             placed[item] = true;
             switch (item)

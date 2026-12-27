@@ -50,7 +50,7 @@ namespace MR
             prompt.characterSize = .0025f;
             prompt.color = new Color(.96f, .99f, 1f);
             prompt.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            prompt.transform.localPosition = new Vector3(0, .26f, 1f);
+            prompt.transform.localPosition = new Vector3(0, roomData == null ? .22f : .32f, 1f);
             prompt.transform.localScale = Vector3.one * 1.65f;
             Draw();
         }
@@ -203,7 +203,7 @@ namespace MR
                 case VisitStage.Pond: return 0;
                 case VisitStage.Plant: return 1;
                 case VisitStage.Stone: return 2;
-                case VisitStage.Free: return 3;
+                case VisitStage.Free: return Game.NextPlant;
                 default: return -1;
             }
         }
@@ -221,10 +221,18 @@ namespace MR
             int item = ActiveItem();
             if (pressed && hasTarget && item >= 0)
             {
-                Vector3 offset = target - garden.ButtonPosition(item);
+                Vector3 offset = target - garden.ButtonPosition(Mathf.Min(item, WaterVisit.ExtraPlant));
                 if (Mathf.Abs(offset.x) < .125f && Mathf.Abs(offset.z) < .09f)
                     selected = item;
-                if (selected == item)
+                if (Game.Stage == VisitStage.Free)
+                {
+                    for (int i = WaterVisit.ExtraPlant; i < WaterVisit.ItemCount; i++)
+                    {
+                        if (Game.Has(i) && Vector3.Distance(Game.Position(i), target) <= .08f)
+                            selected = i;
+                    }
+                }
+                if (selected == item || Game.Stage == VisitStage.Free && selected >= WaterVisit.ExtraPlant)
                 {
                     dragging = true;
                     messageUntil = 0;
@@ -243,7 +251,7 @@ namespace MR
             }
             else if (hasTarget && target.z > -.42f)
             {
-                message = obstruction ?? "Try a clear spot by the water";
+                message = obstruction ?? (Game.Stage == VisitStage.Free ? "Leave space between plants" : "Try the pond's edge");
                 messageUntil = Time.time + 1.4f;
             }
             PreviewValid = false;
@@ -251,7 +259,7 @@ namespace MR
 
         private string FloorObstruction(int item, Vector3 point)
         {
-            float radius = item == 0 ? .19f : item == 2 ? .085f : .06f;
+            float radius = WaterVisit.Radius(item);
             if (room == null)
             {
                 float x = Mathf.Max(0, Mathf.Abs(point.x - .61f) - .18f);
@@ -274,7 +282,8 @@ namespace MR
 
         private void Draw()
         {
-            garden.Render(Game, dragging && hasTarget ? selected : -1, target, PreviewValid, Time.time);
+            bool greeting = hasTarget && !dragging && Vector3.Distance(target, garden.RobotPosition) < .15f;
+            garden.Render(Game, dragging && hasTarget ? selected : -1, target, PreviewValid, Time.time, greeting);
             var instruction = Guide();
             if (prompt.text != instruction)
                 prompt.text = instruction;
@@ -284,18 +293,28 @@ namespace MR
         {
             if (messageUntil > Time.time)
                 return message;
+            if (dragging)
+                return PreviewValid ? "Release to place" : "Move until the ring turns teal";
+            if (selected >= 0)
+                return "Choose a spot and release";
             switch (Game.Stage)
             {
                 case VisitStage.Pond:
-                    if (roomData == null) return "Drag the pond onto the floor";
-                    return usingTouch ? "Hold the trigger to move the pond" : "Pinch the pond and release on the floor";
-                case VisitStage.Plant: return "Grow a plant beside the pond";
-                case VisitStage.Arriving: return "A visitor is coming!";
-                case VisitStage.Splashing: return "The water robot is here!";
-                case VisitStage.Looking: return "Where could it sit?";
-                case VisitStage.Stone: return "Place a stone by the water";
-                case VisitStage.Sitting: return "A seat by the pond";
-                default: return roomData == null ? "Decorate freely   /   R to restart" : "Decorate freely";
+                    if (roomData == null) return "Drag the pond from the first tile";
+                    if (!hasTarget) return "Look down and point at the pond tile";
+                    return usingTouch ? "Hold the trigger on the pond tile" : "Pinch and hold the pond tile";
+                case VisitStage.Plant: return "Place a plant at the pond's edge";
+                case VisitStage.Arriving: return "Follow the robot with your pointer";
+                case VisitStage.Splashing: return "Watch the robot splash!";
+                case VisitStage.Looking: return "Look for the golden ring";
+                case VisitStage.Stone: return "Place a stone on the golden ring";
+                case VisitStage.Sitting: return "The robot has a seat!";
+                default:
+                    if (Game.ExtraPlants == 0) return "Use the last tile to plant by the seat";
+                    if (Game.ExtraPlants == 1) return "Add a plant on the other side";
+                    if (Game.ExtraPlants == 2) return "Add one more plant anywhere";
+                    if (!Game.MovedPlant) return roomData == null ? "Drag a new plant to move it" : "Grab a new plant to move it";
+                    return roomData == null ? "Decorate freely   /   R to restart" : "Decorate freely";
             }
         }
 
