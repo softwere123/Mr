@@ -38,3 +38,5 @@ Unity.exe -batchmode -projectPath . -executeMethod DecorationCheck.Start -logFil
 
 - [ ] 첫 실기기 검증에 사용할 Meta 헤드셋 모델은 무엇인가?
 - [ ] Windows 플레이어는 별도 배포 파일로 공유할까?
+
+[PC 간 공유 및 총괄 인계](https://github.com/softwere123/Visnise/blob/main/SYNC.md)
