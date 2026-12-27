@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace MR
@@ -11,7 +12,7 @@ namespace MR
     {
         private const int Pond = 0;
         private const int Plant = 1;
-        private const int Stone = 2;
+        internal const int Stone = 2;
         public const int ExtraPlant = 3;
         public const int ItemCount = 6;
         private const float EdgeTolerance = 0.00001f;
@@ -33,7 +34,11 @@ namespace MR
         {
             if (item < 0 || item >= ItemCount || !Accepts(item))
                 return false;
+            return Fits(item, local);
+        }
 
+        private bool Fits(int item, Vector3 local)
+        {
             float radius = Radius(item);
             if (!(Mathf.Abs(local.x) + radius <= 0.65f + EdgeTolerance &&
                   Mathf.Abs(local.z) + radius <= 0.4f + EdgeTolerance))
@@ -54,6 +59,19 @@ namespace MR
                     return false;
             }
             return true;
+        }
+
+        public Vector3? SuggestSeat(Func<Vector3, bool> clearFloor)
+        {
+            if (Stage != VisitStage.Looking && Stage != VisitStage.Stone) return null;
+            Vector3 direction = (positions[Pond] - positions[Plant]).normalized;
+            for (int i = 0; i < 24; i++)
+            {
+                Vector3 offset = Quaternion.Euler(0, i * 15, 0) * direction;
+                Vector3 candidate = positions[Pond] + offset * .28f;
+                if (Fits(Stone, candidate) && clearFloor(candidate)) return candidate;
+            }
+            return null;
         }
 
         private bool Accepts(int item)

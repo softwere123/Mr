@@ -121,6 +121,25 @@ public static class WaterVisitCheck
             "placed item " + item);
     }
 
+    private static void CheckSeatSuggestions()
+    {
+        var visit = new WaterVisit();
+        Check(visit.Place(0, new Vector3(.2f, 0, .15f)) && visit.Place(1, new Vector3(-.07f, 0, .15f)),
+            "seat regression setup");
+        visit.Tick(7f);
+        var blocked = new Vector3(.48f, 0, .15f);
+        Check(!garden.SeatIsClear(blocked), "original seat overlaps furniture");
+        var seat = visit.SuggestSeat(garden.SeatIsClear);
+        Check(seat.HasValue && garden.SeatIsClear(seat.Value), "seat avoids furniture while looking");
+        visit.Tick(2f);
+        Check(visit.CanPlace(2, seat.Value), "suggested stone fits");
+        var alternate = visit.SuggestSeat(p => garden.SeatIsClear(p) && Vector3.Distance(p, seat.Value) > .18f);
+        Check(alternate.HasValue && visit.CanPlace(2, alternate.Value) && garden.SeatIsClear(alternate.Value) &&
+            Vector3.Distance(alternate.Value, seat.Value) > .18f, "seat avoids another obstacle");
+        Check(!visit.SuggestSeat(p => false).HasValue, "no seat when all positions blocked");
+        Check(visit.Place(2, seat.Value), "stone placed at suggested seat");
+    }
+
     private static void Run()
     {
         try
@@ -145,6 +164,7 @@ public static class WaterVisitCheck
             {
                 var robot = garden.transform.Find("Water robot");
                 Check(robot && robot.gameObject.activeInHierarchy && game.Section == 'A', "robot guides first placement");
+                CheckSeatSuggestions();
             }
             if (freeFrame >= 0 && frame == freeFrame + 226)
             {
@@ -167,7 +187,15 @@ public static class WaterVisitCheck
             if (frame == 140) CheckPosition(1, -.26f, 0);
             if (game.Stage == VisitStage.Stone && game.Elapsed > .7f)
             {
-                if (stoneFrame < 0) stoneFrame = frame;
+                if (stoneFrame < 0)
+                {
+                    stoneFrame = frame;
+                    var marker = garden.transform.Find("Suggested seat");
+                    Check(marker.gameObject.activeInHierarchy &&
+                        Vector3.Distance(marker.localPosition, new Vector3(.28f, 0, 0)) < .01f &&
+                        garden.SeatIsClear(marker.localPosition) && game.CanPlace(2, marker.localPosition),
+                        "open floor marker matches valid stone placement");
+                }
                 Drag(stoneFrame, 2, .28f, 0);
             }
             if (stoneFrame >= 0 && frame == stoneFrame + 30) CheckPosition(2, .28f, 0);

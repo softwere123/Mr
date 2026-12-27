@@ -207,7 +207,7 @@ namespace MR
             Ball(head, "Beacon", Vector3.up * 0.099f, Vector3.one * 0.033f, Gold);
         }
 
-        public void Render(WaterVisit game, int previewItem, Vector3 previewPosition, bool valid, float time, bool greeting)
+        public void Render(WaterVisit game, int previewItem, Vector3 previewPosition, bool valid, float time, bool greeting, Vector3? seat)
         {
             int active = game.Stage == VisitStage.Pond ? 0 : game.Stage == VisitStage.Plant ? 1 :
                 game.Stage == VisitStage.Stone ? 2 : game.Stage == VisitStage.Free ? 3 : -1;
@@ -234,11 +234,13 @@ namespace MR
             }
             highlightedButton = active;
             DrawPreview(Mathf.Min(previewItem, WaterVisit.ExtraPlant), previewPosition, valid);
-            marker.gameObject.SetActive(game.Stage == VisitStage.Looking || game.Stage == VisitStage.Stone);
+            marker.gameObject.SetActive(seat.HasValue);
+            if (seat.HasValue)
+                marker.localPosition = seat.Value + Vector3.up * (.003f + .004f * Mathf.Sin(time * 4));
             bool splashing = game.Stage == VisitStage.Splashing;
             for (int i = 0; i < drops.Length; i++)
                 drops[i].gameObject.SetActive(splashing);
-            AnimateRobot(game, time, greeting);
+            AnimateRobot(game, time, greeting, seat);
             if (!game.Has(0)) return;
             float wave = time - waterTime;
             for (int i = 0; i < ripples.Length; i++)
@@ -271,26 +273,9 @@ namespace MR
             }
         }
 
-        private void AnimateRobot(WaterVisit game, float time, bool greeting)
+        private void AnimateRobot(WaterVisit game, float time, bool greeting, Vector3? seat)
         {
             Vector3 pond = game.Position(0);
-            Vector3 shore = pond;
-            bool looking = game.Stage == VisitStage.Looking || game.Stage == VisitStage.Stone;
-            if (looking)
-            {
-                Vector3 direction = (pond - game.Position(1)).normalized;
-                for (int i = 0; i < 24; i++)
-                {
-                    Vector3 candidate = pond + Quaternion.Euler(0, i * 15, 0) * direction * 0.28f;
-                    if (Mathf.Abs(candidate.x) <= 0.565f && Mathf.Abs(candidate.z) <= 0.315f &&
-                        Vector3.Distance(candidate, game.Position(1)) >= 0.145f)
-                    {
-                        shore = candidate;
-                        break;
-                    }
-                }
-            }
-            marker.localPosition = shore + Vector3.up * (0.003f + 0.004f * Mathf.Sin(time * 4));
             float elapsed = game.Elapsed;
             bool walking = game.Stage == VisitStage.Arriving;
             bool splash = game.Stage == VisitStage.Splashing;
@@ -313,7 +298,7 @@ namespace MR
                 facing = (ButtonPosition(game.Stage == VisitStage.Pond ? 0 : 1) - location).normalized;
             robot.localRotation = Quaternion.LookRotation(-facing);
             body.localPosition = Vector3.up * (0.003f * Mathf.Sin(time * 3) - sit * 0.022f);
-            head.localRotation = looking ? Quaternion.LookRotation(pond - shore) * Quaternion.Euler(-18, 0, 0)
+            head.localRotation = seat.HasValue ? Quaternion.LookRotation(pond - seat.Value) * Quaternion.Euler(-18, 0, 0)
                 : Quaternion.Euler(sit * 12, 0, beat * (splash ? 6 : 1));
             for (int i = 0; i < 2; i++)
             {

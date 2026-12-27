@@ -32,6 +32,8 @@ namespace MR
         private OVRPlugin.HandState handState;
         private float messageUntil;
         private string message;
+        private Vector3? suggestedSeat;
+        private bool seatChecked;
 
         private void Start()
         {
@@ -317,10 +319,22 @@ namespace MR
             return null;
         }
 
+        public bool SeatIsClear(Vector3 point) => FloorObstruction(WaterVisit.Stone, point) == null;
+
         private void Draw()
         {
+            if (Game.Stage != VisitStage.Looking && Game.Stage != VisitStage.Stone)
+            {
+                suggestedSeat = null;
+                seatChecked = false;
+            }
+            else if (!seatChecked || suggestedSeat.HasValue && !SeatIsClear(suggestedSeat.Value))
+            {
+                suggestedSeat = Game.SuggestSeat(SeatIsClear);
+                seatChecked = true;
+            }
             bool greeting = hasTarget && !dragging && Vector3.Distance(target, garden.RobotPosition) < .15f;
-            garden.Render(Game, dragging && hasTarget ? selected : -1, target, PreviewValid, Time.time, greeting);
+            garden.Render(Game, dragging && hasTarget ? selected : -1, target, PreviewValid, Time.time, greeting, suggestedSeat);
             var instruction = Game.Section + "  " + Guide();
             if (prompt.text != instruction)
                 prompt.text = instruction;
@@ -343,8 +357,8 @@ namespace MR
                 case VisitStage.Plant: return "Plant a reed beside the pond";
                 case VisitStage.Arriving: return "Follow me with your pointer";
                 case VisitStage.Splashing: return "Watch me splash!";
-                case VisitStage.Looking: return "Find my golden ring";
-                case VisitStage.Stone: return "Place my seat on the gold ring";
+                case VisitStage.Looking: return suggestedSeat.HasValue ? "Find my golden ring" : "Look for clear ground by the pond";
+                case VisitStage.Stone: return suggestedSeat.HasValue ? "Place my seat on the gold ring" : "Place my seat on clear ground";
                 case VisitStage.Sitting: return "Watch me sit down";
                 default:
                     if (Game.ExtraPlants == 0) return "Plant a reed clear of furniture";
