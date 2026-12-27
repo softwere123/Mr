@@ -8,6 +8,9 @@ namespace MR
     public sealed class WaterGarden : MonoBehaviour
     {
         [SerializeField] private GameObject headsetRig;
+        [SerializeField] private bool useAutoHand;
+        [SerializeField, HideInInspector] private GameObject autoHandPrefab;
+        private WaterGardenAutoHand autoHand;
         public WaterVisit Game { get; private set; }
         public bool PreviewValid { get; private set; }
         public int PreviewItem => dragging ? selected : -1;
@@ -40,6 +43,8 @@ namespace MR
 
             Game = new WaterVisit();
             garden = new WaterGardenView(transform);
+            if (useAutoHand && autoHandPrefab != null)
+                autoHand = new WaterGardenAutoHand(autoHandPrefab, transform, Point, Cancel);
             cursor = Shape("Pointer", PrimitiveType.Sphere, Vector3.zero, Vector3.one * .024f, Color.white);
             cursor.gameObject.SetActive(false);
             prompt = new GameObject("Guide").AddComponent<TextMesh>();
@@ -102,12 +107,7 @@ namespace MR
             {
                 var keyboard = Keyboard.current;
                 if (keyboard?.rKey.wasPressedThisFrame == true)
-                {
-                    Game = new WaterVisit();
-                    selected = -1;
-                    messageUntil = 0;
-                    Cancel();
-                }
+                    ResetVisit();
                 if (keyboard?.escapeKey.wasPressedThisFrame == true && !Application.isEditor)
                     Application.Quit();
                 var mouse = Mouse.current;
@@ -118,6 +118,13 @@ namespace MR
 
             Game.Tick(Time.deltaTime);
             Draw();
+        }
+
+        private void ResetVisit()
+        {
+            Cancel();
+            Game = new WaterVisit();
+            messageUntil = 0;
         }
 
         private bool FindFloor()
@@ -186,15 +193,48 @@ namespace MR
                 return;
             }
 
-            Point(ray, closed && !pinched, !closed && pinched);
+            ProcessHandRay(ray, closed);
+        }
+
+        private void ProcessHandRay(Ray ray, bool closed)
+        {
+            if (!usingTouch && autoHand != null && autoHand.Held)
+                autoHand.Update(ray, closed);
+            else if (!usingTouch && autoHand != null && closed && !pinched && TryGrabPlant(ray))
+                autoHand.Grab(garden.PlacedObject(selected), ray);
+            else
+                Point(ray, closed && !pinched, !closed && pinched);
             pinched = closed;
+        }
+
+        private bool TryGrabPlant(Ray ray)
+        {
+            if (Game.Stage != VisitStage.Free || !new Plane(transform.up, transform.position).Raycast(ray, out float distance))
+                return false;
+            Vector3 local = transform.InverseTransformPoint(ray.GetPoint(distance));
+            int plant = PlantAt(local);
+            if (plant < 0) return false;
+            selected = plant;
+            return true;
+        }
+
+        private int PlantAt(Vector3 local)
+        {
+            for (int i = WaterVisit.ExtraPlant; i < WaterVisit.ItemCount; i++)
+                if (Game.Has(i) && Vector3.Distance(Game.Position(i), local) <= .08f)
+                    return i;
+            return -1;
         }
 
         private void Cancel()
         {
+            autoHand?.Cancel();
+            selected = -1;
             dragging = pinched = hasTarget = PreviewValid = false;
-            cursor.gameObject.SetActive(false);
+            if (cursor) cursor.gameObject.SetActive(false);
         }
+
+        private void OnDisable() => Cancel();
 
         private int ActiveItem()
         {
@@ -226,11 +266,8 @@ namespace MR
                     selected = item;
                 if (Game.Stage == VisitStage.Free)
                 {
-                    for (int i = WaterVisit.ExtraPlant; i < WaterVisit.ItemCount; i++)
-                    {
-                        if (Game.Has(i) && Vector3.Distance(Game.Position(i), target) <= .08f)
-                            selected = i;
-                    }
+                    int plant = PlantAt(target);
+                    if (plant >= 0) selected = plant;
                 }
                 if (selected == item || Game.Stage == VisitStage.Free && selected >= WaterVisit.ExtraPlant)
                 {

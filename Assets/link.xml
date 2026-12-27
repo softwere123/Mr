@@ -1,0 +1,7 @@
+<linker>
+  <assembly fullname="AutoHandAssembly" ignoreIfMissing="1">
+    <type fullname="Autohand.Hand" preserve="all" />
+    <type fullname="Autohand.HandBase" preserve="all" />
+    <type fullname="Autohand.Grabbable" preserve="all" />
+  </assembly>
+</linker>

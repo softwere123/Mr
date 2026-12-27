@@ -31,6 +31,7 @@ namespace MR
         private float waterTime;
         private readonly float[] growthStart = new float[WaterVisit.ItemCount];
         public Vector3 RobotPosition => robot.localPosition;
+        public Transform PlacedObject(int item) => objects[item];
 
         public WaterGardenView(Transform root)
         {

@@ -4,7 +4,7 @@
 
 ## WaterGarden · Quest 첫 플레이
 
-Auto Hand 4.0.4는 로컬에만 설치한다. Unity 6에서 API 업데이트를 승인하면 컴파일된다. 현재 WaterGarden은 Meta 손 추적과 핀치로 배치하며 Auto Hand의 물리 잡기는 연결하지 않았다.
+Auto Hand 4.0.4는 로컬에만 설치한다. Unity 6에서 API 업데이트를 승인하면 컴파일된다. 패키지 없는 클론은 기존 Meta 핀치, Touch, PC 입력으로 실행한다.
 
 - `Assets/Scenes/WaterGarden.unity`가 시작 씬이다. Meta XR SDK All 201.0.0, Oculus XR 4.5.2, Android ARM64·IL2CPP·Vulkan·Multiview를 사용한다. 손 추적, 패스스루, 방 인식을 활성화했다. 본편 진행과 저장 연동 없이 독립 실행한다. 게임 내 안내는 영어 텍스트로 표시한다.
 - Quest에서 방을 스캔하고 공간 접근을 허용한다. 오른손 핀치로 아래 아이콘의 물웅덩이를 집어 빈 바닥에 옮긴다. 청록색이면 손을 펴서 배치하고, 빨간색이면 자리를 옮긴다. 가구와 겹치거나 추적을 잃으면 배치가 취소된다.
@@ -13,7 +13,9 @@ Auto Hand 4.0.4는 로컬에만 설치한다. Unity 6에서 API 업데이트를 
 - 영문 튜토리얼은 첫 타일에서 연못을 집고 청록색 테두리가 보일 때 놓도록 안내한다. 연못 가장자리에 수초를 놓고 포인터로 로봇을 따라가면 로봇이 손을 흔든다. 물장구 후 금색 원에 돌을 놓으면 로봇이 앉는다.
 - 자유 꾸미기에서는 마지막 타일로 수초 세 개를 더 심는다. 새로 심은 수초를 직접 집어 옮긴다. PC 에디터에서는 마우스 드래그와 `R` 초기화를 사용한다. 첫 체험 목표는 약 5분이며 실제 소요 시간은 플레이어에 따라 달라진다.
 - `Assets/Scripts/WaterVisit.cs`는 배치 규칙·단계, `WaterGardenView.cs`는 반응·행동, `WaterGarden.cs`는 입력·방 인식·충돌을 담당한다. MRUK의 방 바닥과 가구 볼륨을 사용한다. 손 입력은 XR Hands 관절과 OVRPlugin 포인터를 지원한다.
-- Auto Hand 연동 시 `WaterGarden.Point`에 잡기 시작·유지·놓기와 포인터를 연결하고 추적 손실 시 `Cancel`을 호출한다. 잡을 대상의 콜라이더와 레이어, 오른손 입력을 설정하고 기존 입력과 중복 처리를 피한다. 패키지는 별도 관리한다.
+- `WaterGarden.unity`의 `useAutoHand`가 켜져 있다. `WaterGardenAutoHandBuild`가 씬 처리 중 로컬 오른손 프리팹을 연결한다. 원본 프리팹은 저장소에 포함하지 않는다. `Hand`, `Grabbable`, `Grabbing`, `HandPlayer` 레이어와 `Assets/link.xml`을 사용한다.
+- 자유 꾸미기에서 심은 수초를 오른손으로 가리키고 핀치한다. `WaterGardenAutoHand`가 수초에 캡슐 콜라이더와 Rigidbody를 추가한다. 잡기 시작과 놓기는 실제 SDK 이벤트, 잡는 동안의 위치는 손 광선을 통해 `Point`에 전달한다. 추적 손실, 강제 해제, 입력 전환 시 `Cancel`로 기존 위치를 유지한다. 바닥과 가구 검증은 동일하다.
+- 설치된 복사본에서 테스트 광선을 주입해 SDK 잡기·조인트·놓기, 가구 충돌 거부와 추적 손실 취소를 포함한 28건을 확인했다. 이 검증은 초기화 메서드를 직접 실행했다. 패키지 없는 복사본에서 가상 마우스와 R 초기화 19건을 통과했다. Quest 손 추적과 Android 빌드는 미검증이다.
 
 ### Wwise
 
