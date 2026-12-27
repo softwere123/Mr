@@ -19,6 +19,7 @@ namespace MR
         private int selected = -1;
         private bool dragging;
         private bool pinched;
+        private bool usingTouch;
         private bool hasTarget;
         private Vector3 target;
         private MRUK roomData;
@@ -95,7 +96,7 @@ namespace MR
                     prompt.text = "Allow room access and scan the floor";
                     return;
                 }
-                ReadHand();
+                ReadInput();
             }
             else
             {
@@ -143,11 +144,28 @@ namespace MR
             return false;
         }
 
-        private void ReadHand()
+        private void ReadInput()
         {
             Ray ray;
             bool closed;
-            if (hands.TryGetJointPose(Handedness.Right, XRHandJointID.IndexTip, out Pose index) &&
+            const OVRInput.Controller right = OVRInput.Controller.RTouch;
+            bool tracked = OVRInput.IsControllerConnected(right) &&
+                OVRInput.GetControllerPositionTracked(right) &&
+                OVRInput.GetControllerOrientationTracked(right);
+            if (tracked != usingTouch)
+            {
+                Cancel();
+                usingTouch = tracked;
+            }
+            if (usingTouch)
+            {
+                var position = OVRInput.GetLocalControllerPosition(right);
+                var rotation = OVRInput.GetLocalControllerRotation(right);
+                ray = new Ray(trackingSpace.TransformPoint(position),
+                    trackingSpace.TransformDirection(rotation * Vector3.forward));
+                closed = OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, right);
+            }
+            else if (hands.TryGetJointPose(Handedness.Right, XRHandJointID.IndexTip, out Pose index) &&
                 hands.TryGetJointPose(Handedness.Right, XRHandJointID.ThumbTip, out Pose thumb))
             {
                 closed = Vector3.Distance(index.position, thumb.position) < (pinched ? .04f : .025f);
@@ -213,7 +231,8 @@ namespace MR
                 }
             }
 
-            PreviewValid = dragging && hasTarget && Game.CanPlace(selected, target) && ClearFloor(selected, target);
+            string obstruction = dragging && hasTarget ? FloorObstruction(selected, target) : null;
+            PreviewValid = dragging && hasTarget && Game.CanPlace(selected, target) && obstruction == null;
             if (!released || !dragging)
                 return;
             dragging = false;
@@ -224,33 +243,33 @@ namespace MR
             }
             else if (hasTarget && target.z > -.42f)
             {
-                message = ClearFloor(selected, target) ? "Try a clear spot by the water" : "Furniture in the way";
+                message = obstruction ?? "Try a clear spot by the water";
                 messageUntil = Time.time + 1.4f;
             }
             PreviewValid = false;
         }
 
-        private bool ClearFloor(int item, Vector3 point)
+        private string FloorObstruction(int item, Vector3 point)
         {
             float radius = item == 0 ? .19f : item == 2 ? .085f : .06f;
             if (room == null)
             {
                 float x = Mathf.Max(0, Mathf.Abs(point.x - .61f) - .18f);
                 float z = Mathf.Max(0, Mathf.Abs(point.z - .34f) - .17f);
-                return x * x + z * z >= radius * radius;
+                return x * x + z * z < radius * radius ? "Furniture in the way" : null;
             }
 
             Vector3 world = transform.TransformPoint(point) + Vector3.up * .05f;
             if (room.IsPositionInSceneVolume(world, false, radius))
-                return false;
+                return "Furniture in the way";
             for (int i = 0; i < 8; i++)
             {
                 float angle = i * Mathf.PI / 4;
                 Vector3 edge = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
                 if (!room.IsPositionInRoom(world + edge))
-                    return false;
+                    return "Move farther from the wall";
             }
-            return true;
+            return null;
         }
 
         private void Draw()
@@ -267,7 +286,9 @@ namespace MR
                 return message;
             switch (Game.Stage)
             {
-                case VisitStage.Pond: return roomData == null ? "Drag the pond onto the floor" : "Pinch the pond and release on the floor";
+                case VisitStage.Pond:
+                    if (roomData == null) return "Drag the pond onto the floor";
+                    return usingTouch ? "Hold the trigger to move the pond" : "Pinch the pond and release on the floor";
                 case VisitStage.Plant: return "Grow a plant beside the pond";
                 case VisitStage.Arriving: return "A visitor is coming!";
                 case VisitStage.Splashing: return "The water robot is here!";
