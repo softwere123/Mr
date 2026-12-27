@@ -23,6 +23,7 @@ namespace MR
         public int ExtraPlants { get; private set; }
         public bool MovedPlant { get; private set; }
         public int NextPlant => Mathf.Min(ExtraPlant + ExtraPlants, ItemCount - 1);
+        public char Section => Stage != VisitStage.Free ? 'A' : ExtraPlants == 0 ? 'B' : 'C';
         public static float Radius(int item) => item == Pond ? .19f : item == Stone ? .085f : .06f;
 
         public bool Has(int item) => item >= 0 && item < placed.Length && placed[item];

@@ -141,6 +141,11 @@ public static class WaterVisitCheck
             }
 
             var game = garden.Game;
+            if (frame == 0)
+            {
+                var robot = garden.transform.Find("Water robot");
+                Check(robot && robot.gameObject.activeInHierarchy && game.Section == 'A', "robot guides first placement");
+            }
             if (freeFrame >= 0 && frame == freeFrame + 226)
             {
                 Check(game.Stage == VisitStage.Pond && !game.Has(0) && !game.Has(1) &&
@@ -168,9 +173,20 @@ public static class WaterVisitCheck
             if (stoneFrame >= 0 && frame == stoneFrame + 30) CheckPosition(2, .28f, 0);
             if (game.Stage == VisitStage.Free)
             {
-                if (freeFrame < 0) freeFrame = frame;
+                if (freeFrame < 0)
+                {
+                    freeFrame = frame;
+                    Check(game.Section == 'B', "furniture lesson after sitting");
+                }
+                Drag(freeFrame, 3, .52f, .2f);
+                if (frame == freeFrame + 28)
+                    Check(game.ExtraPlants == 0 && game.Section == 'B', "furniture blocks decoration");
                 Drag(freeFrame + 28, 3, .34f, .2f);
-                if (frame == freeFrame + 58) CheckPosition(3, .34f, .2f);
+                if (frame == freeFrame + 58)
+                {
+                    CheckPosition(3, .34f, .2f);
+                    Check(game.Section == 'C', "decorate the resting spot");
+                }
                 Drag(freeFrame + 68, 3, -.32f, .18f);
                 if (frame == freeFrame + 98) CheckPosition(4, -.32f, .18f);
                 Drag(freeFrame + 108, 3, 0, -.29f);

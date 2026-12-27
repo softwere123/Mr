@@ -321,7 +321,7 @@ namespace MR
         {
             bool greeting = hasTarget && !dragging && Vector3.Distance(target, garden.RobotPosition) < .15f;
             garden.Render(Game, dragging && hasTarget ? selected : -1, target, PreviewValid, Time.time, greeting);
-            var instruction = Guide();
+            var instruction = Game.Section + "  " + Guide();
             if (prompt.text != instruction)
                 prompt.text = instruction;
         }
@@ -337,20 +337,20 @@ namespace MR
             switch (Game.Stage)
             {
                 case VisitStage.Pond:
-                    if (roomData == null) return "Drag the pond from the first tile";
-                    if (!hasTarget) return "Look down and point at the pond tile";
-                    return usingTouch ? "Hold the trigger on the pond tile" : "Pinch and hold the pond tile";
-                case VisitStage.Plant: return "Place a plant at the pond's edge";
-                case VisitStage.Arriving: return "Follow the robot with your pointer";
-                case VisitStage.Splashing: return "Watch the robot splash!";
-                case VisitStage.Looking: return "Look for the golden ring";
-                case VisitStage.Stone: return "Place a stone on the golden ring";
-                case VisitStage.Sitting: return "The robot has a seat!";
+                    if (roomData == null) return "Drag the pond from my tile";
+                    if (!hasTarget) return "Point to the pond by my feet";
+                    return usingTouch ? "Hold the trigger on the pond" : "Pinch and hold the pond";
+                case VisitStage.Plant: return "Plant a reed beside the pond";
+                case VisitStage.Arriving: return "Follow me with your pointer";
+                case VisitStage.Splashing: return "Watch me splash!";
+                case VisitStage.Looking: return "Find my golden ring";
+                case VisitStage.Stone: return "Place my seat on the gold ring";
+                case VisitStage.Sitting: return "Watch me sit down";
                 default:
-                    if (Game.ExtraPlants == 0) return "Use the last tile to plant by the seat";
-                    if (Game.ExtraPlants == 1) return "Add a plant on the other side";
-                    if (Game.ExtraPlants == 2) return "Add one more plant anywhere";
-                    if (!Game.MovedPlant) return roomData == null ? "Drag a new plant to move it" : "Grab a new plant to move it";
+                    if (Game.ExtraPlants == 0) return "Plant a reed clear of furniture";
+                    if (Game.ExtraPlants == 1) return "Plant a reed beside my seat";
+                    if (Game.ExtraPlants == 2) return "Add a reed to my resting spot";
+                    if (!Game.MovedPlant) return roomData == null ? "Drag a reed to shade my seat" : "Move a reed to shade my seat";
                     return roomData == null ? "Decorate freely   /   R to restart" : "Decorate freely";
             }
         }
