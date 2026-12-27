@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{FB213499-CC75-4903-AD1B-1BDF9B7FDD76}" SchemaVersion="119">
+	<Events>
+		<WorkUnit Name="Default Work Unit" ID="{FB213499-CC75-4903-AD1B-1BDF9B7FDD76}" PersistMode="Standalone">
+			<ChildrenList>
+				<Event Name="Play_Wall_Impact" ID="{81F7D5A1-213D-4883-A5D8-6401F497D82B}">
+					<ChildrenList>
+						<Action Name="Play" ID="{83E4DF8F-D7C8-44AB-9503-390ECE819F96}" ShortID="846824472">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="Concrete_Wall_Impact" ID="{528A2A10-C137-43C0-8882-A71328A296B3}" WorkUnitID="{AEA540EA-0CD3-48BE-B40C-C68A3CAD859B}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+			</ChildrenList>
+		</WorkUnit>
+	</Events>
+</WwiseDocument>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{51A9BF68-7ABB-4CC1-B4B7-78B429A6C822}" SchemaVersion="119">
+	<SoundBanks>
+		<WorkUnit Name="Default Work Unit" ID="{51A9BF68-7ABB-4CC1-B4B7-78B429A6C822}" PersistMode="Standalone">
+			<ChildrenList>
+				<SoundBank Name="MR_SFX" ID="{385372EE-377C-4BB2-8B33-1B731D4EBC87}">
+					<ObjectInclusionList>
+						<ObjectRef Name="Play_Wall_Impact" ID="{81F7D5A1-213D-4883-A5D8-6401F497D82B}" WorkUnitID="{FB213499-CC75-4903-AD1B-1BDF9B7FDD76}" Origin="Manual" Filter="7"/>
+					</ObjectInclusionList>
+					<ObjectExclusionList/>
+					<GameSyncExclusionList/>
+				</SoundBank>
+			</ChildrenList>
+		</WorkUnit>
+	</SoundBanks>
+</WwiseDocument>

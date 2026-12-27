@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{AEA540EA-0CD3-48BE-B40C-C68A3CAD859B}" SchemaVersion="119">
+	<AudioObjects>
+		<WorkUnit Name="Default Work Unit" ID="{AEA540EA-0CD3-48BE-B40C-C68A3CAD859B}" PersistMode="Standalone">
+			<ChildrenList>
+				<Sound Name="Concrete_Wall_Impact" ID="{528A2A10-C137-43C0-8882-A71328A296B3}" ShortID="1030563590">
+					<ReferenceList>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{D296B4DB-405D-4FC2-8C30-6E6A1C342929}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="Master Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{21F921FB-4076-4CEF-BC08-04809CD30C21}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<AudioFileSource Name="Concrete_Wall_Impact" ID="{A42EC3C0-DDBB-4C95-A8E5-6401167E51F0}">
+							<Language>SFX</Language>
+							<AudioFile>Concrete_Wall_Impact.wav</AudioFile>
+							<MediaIDList>
+								<MediaID ID="345077247"/>
+							</MediaIDList>
+						</AudioFileSource>
+					</ChildrenList>
+					<ActiveSourceList>
+						<ActiveSource Name="Concrete_Wall_Impact" ID="{A42EC3C0-DDBB-4C95-A8E5-6401167E51F0}" Platform="Linked"/>
+					</ActiveSourceList>
+				</Sound>
+			</ChildrenList>
+		</WorkUnit>
+	</AudioObjects>
+</WwiseDocument>
