@@ -1,5 +1,7 @@
 # MR 원소로봇 공간 꾸미기
 
+작업 전 대통령의 [PC 간 공유 지침](https://github.com/softwere123/Visnise/blob/main/SYNC.md)에 따라 최신 문서를 확인한다. 대통령이 이미 동기화했으면 변경 문서만 다시 읽는다. 개선한 MD는 이 저장소에 커밋·푸시하고 커밋 번호와 적용 내용을 대통령에게 전달한다. 공통 결정은 Visnise에서도 갱신한다.
+
 경로는 이 문서가 있는 Unity 프로젝트 루트 기준이다. Unity Hub에서 **Unity 6000.2.3f1**로 연다. `Packages/manifest.json`과 `Packages/packages-lock.json`에 따라 패키지 설치가 끝날 때까지 기다린다.
 
 ## WaterGarden · Quest 첫 플레이
